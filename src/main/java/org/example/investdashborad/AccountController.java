@@ -23,6 +23,12 @@ public class AccountController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(client.getAccounts());
     }
 
+    @GetMapping("/{accountId}/portfolio")
+    public ResponseEntity<Portfolio> portfolio(@PathVariable String accountId) {
+        var portfolio = Portfolio.from(client.getPortfolio(accountId));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(portfolio);
+    }
+
     @ExceptionHandler
     public ResponseEntity<Map<String, String>> handle(BrokerException error) {
         return ResponseEntity.status(error.status()).cacheControl(CacheControl.noStore())

@@ -39,6 +39,11 @@ public class TInvestClient {
         return result.accounts();
     }
 
+    public PortfolioResponse getPortfolio(String accountId) {
+        return post("OperationsService/GetPortfolio", Map.of("accountId", accountId, "currency", "RUB"),
+                PortfolioResponse.class);
+    }
+
     private <T> T post(String method, Object request, Class<T> type) {
         if (token.isBlank()) {
             throw new BrokerException(SERVICE_UNAVAILABLE, "Не задан API_T_TOKEN");
