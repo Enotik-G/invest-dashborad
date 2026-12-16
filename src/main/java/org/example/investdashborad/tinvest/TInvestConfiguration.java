@@ -1,9 +1,6 @@
 package org.example.investdashborad.tinvest;
 
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,12 +22,5 @@ class TInvestConfiguration {
         var factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(Duration.ofSeconds(10));
         return new TInvestClient(RestClient.builder().requestFactory(factory), token);
-    }
-
-    @Bean
-    @ConditionalOnProperty(name = "tinvest.check", havingValue = "true")
-    ApplicationRunner checkTInvest(TInvestClient client) {
-        return args -> LoggerFactory.getLogger(TInvestClient.class)
-                .info("Т-Инвестиции — {}", client.checkConnection());
     }
 }

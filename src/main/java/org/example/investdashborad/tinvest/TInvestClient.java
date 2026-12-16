@@ -24,14 +24,6 @@ public class TInvestClient implements BrokerGateway {
         this.token = token;
     }
 
-    public String checkConnection() {
-        try {
-            getAccounts();
-            return "Подключение установлено";
-        } catch (BrokerException e) {
-            return e.getMessage();
-        }
-    }
 
     @Override
     public List<Account> getAccounts() {

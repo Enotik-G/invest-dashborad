@@ -36,13 +36,13 @@ class TInvestClientTests {
                 .andExpect(content().json("{\"status\":\"ACCOUNT_STATUS_OPEN\"}"))
                 .andRespond(withSuccess("{\"accounts\":[]}", MediaType.APPLICATION_JSON));
 
-        assertEquals("Подключение установлено", client.checkConnection());
+        assertEquals("Подключение установлено", new ConnectionCheck(client).checkConnection());
         server.verify();
     }
 
     @Test
     void skipsRequestWithoutToken() {
-        assertEquals("Не задан API_T_TOKEN", new TInvestClient(builder, " ").checkConnection());
+        assertEquals("Не задан API_T_TOKEN", new ConnectionCheck(new TInvestClient(builder, " ")).checkConnection());
         server.verify();
     }
 
@@ -54,19 +54,19 @@ class TInvestClientTests {
     })
     void handlesRejection(int status, String expected) {
         server.expect(anything()).andRespond(withStatus(HttpStatus.valueOf(status)).body("private"));
-        assertEquals(expected, client.checkConnection());
+        assertEquals(expected, new ConnectionCheck(client).checkConnection());
         server.verify();
     }
 
     @Test
     void rejectsMissingBody() {
         server.expect(anything()).andRespond(withSuccess());
-        assertEquals("Некорректный ответ API", client.checkConnection());
+        assertEquals("Некорректный ответ API", new ConnectionCheck(client).checkConnection());
     }
 
     @Test
     void handlesTimeout() {
         server.expect(anything()).andRespond(withException(new SocketTimeoutException()));
-        assertEquals("Ошибка сети или TLS", client.checkConnection());
+        assertEquals("Ошибка сети или TLS", new ConnectionCheck(client).checkConnection());
     }
 }
