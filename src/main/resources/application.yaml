@@ -12,3 +12,11 @@ spring:
         tinvest:
           truststore:
             certificate: classpath:russian-trusted-root-ca.pem
+
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+server:
+  address: 127.0.0.1

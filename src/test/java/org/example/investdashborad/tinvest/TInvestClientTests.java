@@ -21,6 +21,14 @@ class TInvestClientTests {
     private final TInvestClient client = new TInvestClient(builder, "test-token");
 
     @Test
+    void preservesStringAccountId() {
+        server.expect(anything()).andRespond(withSuccess("""
+                {"accounts":[{"id":"00123","name":"ИИС","type":"ACCOUNT_TYPE_TINKOFF_IIS","ignored":true}]}
+                """, MediaType.APPLICATION_JSON));
+        assertEquals("00123", client.getAccounts().getFirst().id());
+    }
+
+    @Test
     void acceptsEmptyAccountList() {
         server.expect(requestTo("https://invest-public-api.tbank.ru/rest/tinkoff.public.invest.api.contract.v1.UsersService/GetAccounts"))
                 .andExpect(method(HttpMethod.POST))
