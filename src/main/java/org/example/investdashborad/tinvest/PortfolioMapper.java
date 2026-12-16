@@ -1,34 +1,29 @@
-package org.example.investdashborad;
+package org.example.investdashborad.tinvest;
 
-import org.example.investdashborad.tinvest.BrokerException;
-import org.example.investdashborad.tinvest.PortfolioResponse;
+import org.example.investdashborad.application.BrokerException;
+import org.example.investdashborad.domain.Portfolio;
+import org.example.investdashborad.domain.Portfolio.*;
 import org.example.investdashborad.tinvest.PortfolioResponse.Money;
 import org.example.investdashborad.tinvest.PortfolioResponse.Quotation;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
-public record Portfolio(BigDecimal totalRub, BigDecimal yieldPercent, Amount dailyYield,
-                        BigDecimal dailyYieldPercent, List<Allocation> allocation, List<Asset> positions) {
+final class PortfolioMapper {
+    private PortfolioMapper() {}
 
-    public record Amount(BigDecimal value, String currency) {
-        static Amount from(Money money) {
-            return money == null ? null : new Amount(money.value(), money.currency());
-        }
+    private static Amount amount(Money money) {
+        return money == null ? null : new Amount(money.value(), money.currency());
     }
 
-    public record Allocation(String type, BigDecimal valueRub, BigDecimal weightPercent) {}
-
-    public record Asset(String ticker, String figi, String instrumentUid, String type,
-                        BigDecimal quantity, Amount currentPrice, Amount averagePrice,
-                        BigDecimal expectedYield, Amount dailyYield) {
-        static Asset from(PortfolioResponse.Position p) {
-            return new Asset(p.ticker(), p.figi(), p.instrumentUid(), p.instrumentType(),
-                    decimal(p.quantity()), Amount.from(p.currentPrice()), Amount.from(p.averagePositionPrice()),
-                    decimal(p.expectedYield()), Amount.from(p.dailyYield()));
+    private static Asset asset(PortfolioResponse.Position p) {
+        if (p == null) {
+            throw BrokerException.invalidResponse();
         }
+        return new Asset(p.ticker(), p.figi(), p.instrumentUid(), p.instrumentType(),
+                decimal(p.quantity()), amount(p.currentPrice()), amount(p.averagePositionPrice()),
+                decimal(p.expectedYield()), amount(p.dailyYield()));
     }
 
     static Portfolio from(PortfolioResponse response) {
@@ -47,9 +42,9 @@ public record Portfolio(BigDecimal totalRub, BigDecimal yieldPercent, Amount dai
         add(allocation, "structuredProduct", response.totalAmountSp(), total);
         add(allocation, "dfa", response.totalAmountDfa(), total);
 
-        return new Portfolio(total, decimal(response.expectedYield()), Amount.from(response.dailyYield()),
+        return new Portfolio(total, decimal(response.expectedYield()), amount(response.dailyYield()),
                 decimal(response.dailyYieldRelative()), allocation,
-                response.positions().stream().map(Asset::from).toList());
+                response.positions().stream().map(PortfolioMapper::asset).toList());
     }
 
     private static BigDecimal decimal(Quotation value) {
@@ -63,8 +58,6 @@ public record Portfolio(BigDecimal totalRub, BigDecimal yieldPercent, Amount dai
         if (!"rub".equalsIgnoreCase(money.currency())) {
             throw BrokerException.invalidResponse();
         }
-        var weight = total.signum() == 0 ? null
-                : money.value().movePointRight(2).divide(total, 2, RoundingMode.HALF_UP);
-        result.add(new Allocation(type, money.value(), weight));
+        result.add(Allocation.of(type, money.value(), total));
     }
 }

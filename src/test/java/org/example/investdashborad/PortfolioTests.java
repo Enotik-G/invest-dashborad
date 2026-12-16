@@ -1,6 +1,8 @@
 package org.example.investdashborad;
 
 import org.example.investdashborad.tinvest.TInvestClient;
+import org.example.investdashborad.web.AccountController;
+import org.example.investdashborad.web.ApiExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -24,7 +26,8 @@ class PortfolioTests {
         server.expect(requestTo("https://invest-public-api.tbank.ru/rest/tinkoff.public.invest.api.contract.v1.OperationsService/GetPortfolio"))
                 .andExpect(content().json("{\"accountId\":\"001\",\"currency\":\"RUB\"}"))
                 .andRespond(withSuccess(json, MediaType.APPLICATION_JSON));
-        return MockMvcBuilders.standaloneSetup(new AccountController(client)).build()
+        return MockMvcBuilders.standaloneSetup(new AccountController(client))
+                .setControllerAdvice(new ApiExceptionHandler()).build()
                 .perform(get("/api/accounts/001/portfolio"));
     }
 

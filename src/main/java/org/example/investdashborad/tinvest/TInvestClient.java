@@ -1,5 +1,9 @@
 package org.example.investdashborad.tinvest;
 
+import org.example.investdashborad.application.BrokerException;
+import org.example.investdashborad.application.BrokerGateway;
+import org.example.investdashborad.domain.Account;
+import org.example.investdashborad.domain.Portfolio;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
@@ -9,9 +13,9 @@ import org.springframework.web.client.RestClientResponseException;
 import java.util.List;
 import java.util.Map;
 
-import static org.springframework.http.HttpStatus.*;
+import static org.example.investdashborad.application.BrokerException.Reason.*;
 
-public class TInvestClient {
+public class TInvestClient implements BrokerGateway {
     private final RestClient client;
     private final String token;
 
@@ -29,6 +33,7 @@ public class TInvestClient {
         }
     }
 
+    @Override
     public List<Account> getAccounts() {
         var result = post("UsersService/GetAccounts", Map.of("status", "ACCOUNT_STATUS_OPEN"),
                 AccountsResponse.class);
@@ -39,14 +44,15 @@ public class TInvestClient {
         return result.accounts();
     }
 
-    public PortfolioResponse getPortfolio(String accountId) {
-        return post("OperationsService/GetPortfolio", Map.of("accountId", accountId, "currency", "RUB"),
-                PortfolioResponse.class);
+    @Override
+    public Portfolio getPortfolio(String accountId) {
+        return PortfolioMapper.from(post("OperationsService/GetPortfolio", Map.of("accountId", accountId, "currency", "RUB"),
+                PortfolioResponse.class));
     }
 
     private <T> T post(String method, Object request, Class<T> type) {
         if (token.isBlank()) {
-            throw new BrokerException(SERVICE_UNAVAILABLE, "Не задан API_T_TOKEN");
+            throw new BrokerException(CONFIGURATION, "Не задан API_T_TOKEN");
         }
         try {
             T result = client.post()
@@ -62,17 +68,16 @@ public class TInvestClient {
             return result;
         } catch (RestClientResponseException e) {
             throw switch (e.getStatusCode().value()) {
-                case 401, 403 -> new BrokerException(BAD_GATEWAY, "Проверьте токен и права доступа");
-                case 429 -> new BrokerException(TOO_MANY_REQUESTS, "Превышен лимит запросов");
-                default -> new BrokerException(BAD_GATEWAY, "Ошибка API, HTTP " + e.getStatusCode().value());
+                case 401, 403 -> new BrokerException(ACCESS, "Проверьте токен и права доступа");
+                case 429 -> new BrokerException(LIMIT, "Превышен лимит запросов");
+                default -> new BrokerException(UPSTREAM, "Ошибка API, HTTP " + e.getStatusCode().value());
             };
         } catch (ResourceAccessException e) {
-            throw new BrokerException(SERVICE_UNAVAILABLE, "Ошибка сети или TLS");
+            throw new BrokerException(NETWORK, "Ошибка сети или TLS");
         } catch (RestClientException e) {
             throw BrokerException.invalidResponse();
         }
     }
 
     private record AccountsResponse(List<Account> accounts) {}
-    public record Account(String id, String name, String type) {}
 }

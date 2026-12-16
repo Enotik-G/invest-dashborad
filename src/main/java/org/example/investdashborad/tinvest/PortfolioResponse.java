@@ -3,7 +3,7 @@ package org.example.investdashborad.tinvest;
 import java.math.BigDecimal;
 import java.util.List;
 
-public record PortfolioResponse(
+record PortfolioResponse(
         Money totalAmountPortfolio, Quotation expectedYield, Money dailyYield,
         Quotation dailyYieldRelative, List<Position> positions,
         Money totalAmountShares, Money totalAmountBonds, Money totalAmountEtf,
