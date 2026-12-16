@@ -24,7 +24,7 @@ class PostgresSnapshotRepository implements SnapshotRepository {
         jdbc.sql("""
                 INSERT INTO portfolio_snapshot (account_id, captured_at, total_rub)
                 VALUES (?, ?, ?)
-                ON CONFLICT (account_id, captured_at) DO NOTHING
+                ON CONFLICT DO NOTHING
                 """)
                 .params(accountId, Timestamp.from(snapshot.capturedAt()), snapshot.totalRub())
                 .update();
