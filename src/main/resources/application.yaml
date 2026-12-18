@@ -3,12 +3,25 @@ spring:
     name: invest-dashborad
   config:
     import: optional:file:./.env[.properties]
-  autoconfigure:
-    # До подключения PostgreSQL клиент работает без базы данных.
-    exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
   ssl:
     bundle:
       pem:
         tinvest:
           truststore:
             certificate: classpath:russian-trusted-root-ca.pem
+
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+server:
+  address: 127.0.0.1
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "!postgres"
+  autoconfigure:
+    exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
