@@ -42,7 +42,7 @@ public class TInvestClient implements BrokerGateway {
                 PortfolioResponse.class));
     }
 
-    private <T> T post(String method, Object request, Class<T> type) {
+    <T> T post(String method, Object request, Class<T> type) {
         if (token.isBlank()) {
             throw new BrokerException(CONFIGURATION, "Не задан API_T_TOKEN");
         }

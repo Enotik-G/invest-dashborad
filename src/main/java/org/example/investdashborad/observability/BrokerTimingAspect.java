@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 public class BrokerTimingAspect {
     private static final Logger log = LoggerFactory.getLogger(BrokerTimingAspect.class);
 
-    @Around("execution(* org.example.investdashborad.application.BrokerGateway.*(..))")
+    @Around("execution(* org.example.investdashborad.application.*Gateway.*(..))")
     public Object measure(ProceedingJoinPoint call) throws Throwable {
         long start = System.nanoTime();
         boolean success = false;

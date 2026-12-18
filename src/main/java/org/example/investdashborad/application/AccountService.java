@@ -19,7 +19,7 @@ public class AccountService {
         return broker.getAccounts();
     }
 
-    Optional<Account> findOpen(String accountId) {
+    public Optional<Account> findOpen(String accountId) {
         return openAccounts().stream().filter(account -> account.id().equals(accountId)).findFirst();
     }
 
