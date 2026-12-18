@@ -1,0 +1,80 @@
+@font-face{font-family:Inter;src:url(assets/inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/inter-cyrillic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0400-052F,U+20BD;font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#8e8e93;--green:#30d158;--red:#ff453a;--yellow:#ffdd2d}
+body,h1,h2,p,ul{margin:0;padding:0}
+body{background:#000 url(assets/Bg.svg) center/100% 100% fixed no-repeat;color:var(--muted);font:500 12px/16px Inter,sans-serif}
+ul{list-style:none}
+button,select{font:inherit;color:white;border:1px solid #fff3;background:#24242b;padding:9px 12px;border-radius:12px;max-width:100%;cursor:pointer}
+button:hover,select:hover{border-color:var(--yellow)}
+button:disabled{opacity:.55;cursor:wait}
+a{color:var(--yellow)}
+[hidden]{display:none!important}
+.dashboard{display:grid;grid-template-columns:330px repeat(2,minmax(0,1fr));grid-template-rows:94px 241px minmax(380px,1fr);grid-template-areas:"side top top" "side gain mix" "side plot plot";gap:20px;height:100dvh;min-height:803px;padding:24px;max-width:1700px;margin:auto}
+.panel{border-radius:22px;background:linear-gradient(#ffffff12,#ffffff0f);box-shadow:inset 0 0 0 1px #ffffff1a,0 8px 24px -6px #00000073;backdrop-filter:blur(20px) brightness(.77);min-width:0;overflow:hidden}
+.toolbar,.summary__cash,.asset,.trend__head,.allocation__item{display:flex;align-items:center;justify-content:space-between}
+.toolbar{grid-area:top;padding:14px;gap:8px}
+.toolbar__title{font:600 14px/18px Inter,sans-serif;color:black;background:var(--yellow);padding:11px 20px;border-radius:14px;box-shadow:inset 0 0 0 1px black}
+.toolbar__actions{display:flex;gap:8px;min-width:0}
+.portfolio{grid-area:side;display:flex;flex-direction:column;background:#ffffff0f}
+.summary{display:grid;gap:6px;padding:18px 18px 16px}
+h2{font:inherit}
+.summary__total{font-size:clamp(21px,2.52vw,30px);line-height:39px;letter-spacing:-.03em;color:white;overflow-wrap:anywhere}
+.summary__delta{display:flex;align-items:center;gap:8px;min-height:20px;font-size:11px}
+.summary__cash{margin-top:14px}
+.summary__cash b{font-size:13px;line-height:17px;font-weight:600;color:white}
+.assets{overflow:auto;scrollbar-width:thin;scrollbar-color:#fff2 transparent}
+.asset{border-top:1px solid #2c2c2e;padding:5px 18px;gap:8px}
+.asset__label,.asset__quote{display:grid;min-width:0;gap:1px;font-size:11px;line-height:14px}
+.asset__label b{color:white;font-size:15px;line-height:20px;letter-spacing:-.01em}
+.asset__label span,.asset__label b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asset__quote{gap:3px;justify-items:end;flex:none}
+.asset__quote b{color:white;font-size:14px;line-height:18px;font-weight:600;letter-spacing:-.01em}
+.badge{font:600 11px/14px Inter,sans-serif;background:var(--green);color:#08240f;border-radius:6px;padding:2px 7px}
+.badge--loss{background:var(--red);color:white}
+.returns,.allocation{padding:20px 20px 34px;display:flex;flex-direction:column;gap:5px}
+.returns{grid-area:gain;font-size:11px}
+.returns h2{font-size:12px}
+.returns__value{color:var(--green);font-size:28px;letter-spacing:-.03em;line-height:36px}
+.returns__value--loss{color:var(--red)}
+.returns__status{margin-top:auto;color:#ddd}
+.allocation{grid-area:mix}
+.allocation__body{padding-top:6px;flex:1;display:flex;align-items:center;gap:12px}
+.allocation__ring{width:78px;height:78px;flex:none;border-radius:50%}
+.allocation__ring--live{mask:radial-gradient(circle,transparent 48%,black 50%)}
+.allocation__list{flex:1;font-size:10px;line-height:13px;max-height:166px;overflow:auto}
+.allocation__item{gap:6px;margin:7px 0}
+.allocation__item b{flex:1;color:white;font-weight:500}
+.allocation__dot{width:6px;height:6px;border-radius:50%}
+.trend{grid-area:plot;background:#ffffff0f;position:relative;padding:20px 24px 30px}
+.trend__title{font-size:17px;line-height:22px;color:white;font-weight:600;margin-bottom:2px}
+.trend__legend{display:flex;gap:16px}
+.trend__legend span:before{content:"";display:inline-block;width:14px;height:3px;background:white;border-radius:2px;vertical-align:middle;margin-right:6px}
+.trend__legend span+span:before{background:#8f8f9473}
+.trend__source{position:absolute;left:24px;bottom:8px;font-size:10px;line-height:13px;background:#ffffff12;padding:5px 10px;border-radius:9px}
+.trend__source:empty{display:none}
+.trend__source b{font-weight:500;color:white;margin-left:6px}
+.plot{position:absolute;inset:74px 82px 89px 24px;font-size:11px;line-height:14px}
+.plot__grid{position:absolute;width:100%;height:1px;background:#323234}
+.plot__scale{position:absolute;left:calc(100% + 15px);white-space:nowrap;transform:translateY(-50%)}
+.plot__month{position:absolute;top:calc(100% + 14px);transform:translateX(-50%)}
+.plot__image,.plot__canvas{position:absolute;width:100%;height:100%;top:0;left:0}
+.plot__tip{position:absolute;padding:6px 10px;background:white;color:black;border-radius:10px;font:600 12px/16px Inter,sans-serif;white-space:nowrap;pointer-events:none;transform:translateY(-50%)}
+.plot__dot{position:absolute;transform:translate(-50%,-42%)}
+.plot__empty{position:absolute;inset:0 -48px 0 0;display:grid;place-items:center;text-align:center;font-size:13px;line-height:20px}
+@media(max-width:1050px){
+  .dashboard{grid-template-columns:285px repeat(2,minmax(0,1fr));padding:14px;gap:12px}
+  .allocation__body{gap:8px}.allocation,.returns{padding:16px}
+}
+@media(max-width:920px){
+  .dashboard{height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 370px auto;grid-template-areas:"top top" "gain mix" "plot plot" "side side"}
+  .summary__total{font-size:28px}.assets{max-height:none}.allocation__body{min-height:120px}
+}
+@media(max-width:560px){
+  .dashboard{display:flex;flex-direction:column;padding:10px;gap:10px}
+  .toolbar{flex-wrap:wrap}.toolbar__actions{flex:1 1 auto;justify-content:flex-end}
+  .portfolio{order:1}.trend{height:345px;padding:18px}.trend__head{align-items:start;gap:10px;flex-direction:column}
+  .plot{inset:104px 68px 74px 20px;font-size:10px}.plot__scale{left:calc(100% + 8px)}
+  .dashboard--demo .plot__month:nth-child(even){display:none}.trend__source{left:16px}
+  .allocation__body{gap:24px}.returns__status:empty{display:none}
+}

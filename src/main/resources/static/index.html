@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Инвестиции · Портфель</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<main class="dashboard">
+  <header class="panel toolbar">
+    <h1 class="toolbar__title">Инвестиции</h1>
+    <div class="toolbar__actions">
+      <select id="accounts" aria-label="Брокерский счёт" hidden></select>
+      <button id="refresh" hidden>Обновить</button>
+    </div>
+  </header>
+  <aside class="panel portfolio">
+    <section class="summary">
+      <h2>Стоимость портфеля</h2>
+      <strong class="summary__total" id="total">—</strong>
+      <div class="summary__delta"><span id="change"></span><span id="period"></span></div>
+      <div class="summary__cash">Свободные средства <b id="cash">—</b></div>
+    </section>
+    <ul class="assets" aria-label="Активы" id="assets"></ul>
+  </aside>
+  <section class="panel returns">
+    <h2>Доходность портфеля</h2>
+    <strong class="returns__value" id="yield">—</strong>
+    <p id="profit"></p>
+    <p class="returns__status" id="status" role="status">Загрузка…</p>
+  </section>
+  <section class="panel allocation">
+    <h2>Структура портфеля</h2>
+    <div class="allocation__body">
+      <div class="allocation__ring" id="ring"></div>
+      <ul class="allocation__list" id="legend"></ul>
+    </div>
+  </section>
+  <section class="panel trend">
+    <div class="trend__head">
+      <div><h2 class="trend__title">Динамика портфеля</h2><p id="caption"></p></div>
+      <div class="trend__legend" id="lines" hidden><span>Стоимость</span><span id="invested">Вложено</span></div>
+    </div>
+    <div class="plot" id="plot"></div>
+    <div class="trend__source" id="source"></div>
+  </section>
+</main>
+</body>
+</html>
