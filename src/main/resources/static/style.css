@@ -75,6 +75,6 @@ h2{font:inherit}
   .toolbar{flex-wrap:wrap}.toolbar__actions{flex:1 1 auto;justify-content:flex-end}
   .portfolio{order:1}.trend{height:345px;padding:18px}.trend__head{align-items:start;gap:10px;flex-direction:column}
   .plot{inset:104px 68px 74px 20px;font-size:10px}.plot__scale{left:calc(100% + 8px)}
-  .plot__month:nth-child(even){display:none}.trend__source{left:16px}
+  .dashboard--demo .plot__month:nth-child(even){display:none}.trend__source{left:16px}
   .allocation__body{gap:24px}.returns__status:empty{display:none}
 }
