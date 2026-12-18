@@ -35,7 +35,7 @@ function render(p, cash, flows, history, signal) {
   set('cash',money(cash));
   set('yield', percent(p.yieldPercent));
   byId('yield').classList.toggle('returns__value--loss',p.yieldPercent < 0);
-  set('profit',capital == null ? '' : signed(p.totalRub - capital) + ' ₽ сверх чистых вложений');
+  set('profit',capital == null ? '' : signed(p.totalRub - capital) + ' ₽');
   const rate = month ? month.rate : p.dailyYieldPercent;
   const gain = month ? month.profit : p.dailyYield?.value;
   byId('change').replaceChildren(badge(percent(rate)));
@@ -52,9 +52,9 @@ function render(p, cash, flows, history, signal) {
   }));
   labelAssets(positions,labels,signal);
   set('status', !positions.length ? 'Нет открытых позиций' : !flows ? 'Нет данных о чистых вложениях' : '');
-  if (points.length && now > points.at(-1).time) points.push({time:now,total:p.totalRub});
   chart(points.map(pt => ({...pt,invested:invested(flows,pt.time)})),
-    history ? 'Ожидаем первый снимок портфеля' : 'Для истории стоимости запустите сервер с профилем postgres');
+    history ? (points.length ? 'Первая точка сохранена. График появится после второго снимка.' :
+      'Ожидаем первый снимок портфеля') : 'История пока недоступна');
 }
 
 async function load() {

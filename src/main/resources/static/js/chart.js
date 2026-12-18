@@ -25,7 +25,7 @@ export function chart(points, hint) {
   const x = p => (p.time - from) / duration;
   const format = new Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:2});
   const dates = new Intl.DateTimeFormat('ru-RU', duration > 180 * day ? {month:'short'} :
-    duration > day ? {day:'numeric', month:'short'} : {hour:'2-digit',minute:'2-digit'});
+    duration >= 5 * day ? {day:'numeric', month:'short'} : duration > day ? {day:'numeric', month:'numeric',hour:'2-digit'} : {hour:'2-digit',minute:'2-digit'});
   const count = duration > 180 * day ? 12 : 6;
   function draw() {
     const w = plot.clientWidth, h = plot.clientHeight;
