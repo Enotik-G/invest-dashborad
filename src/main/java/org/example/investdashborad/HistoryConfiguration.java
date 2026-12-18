@@ -1,6 +1,6 @@
 package org.example.investdashborad;
 
-import org.example.investdashborad.application.BrokerGateway;
+import org.example.investdashborad.application.AccountService;
 import org.example.investdashborad.application.HistoryService;
 import org.example.investdashborad.application.SnapshotRepository;
 import org.springframework.context.annotation.Bean;
@@ -15,7 +15,7 @@ import java.time.Clock;
 @EnableScheduling
 class HistoryConfiguration {
     @Bean
-    HistoryService historyService(BrokerGateway broker, SnapshotRepository snapshots) {
-        return new HistoryService(broker, snapshots, Clock.systemUTC());
+    HistoryService historyService(AccountService accounts, SnapshotRepository snapshots) {
+        return new HistoryService(accounts, snapshots, Clock.systemUTC());
     }
 }

@@ -1,11 +1,14 @@
 package org.example.investdashborad;
 
+import org.example.investdashborad.application.AccountService;
 import org.example.investdashborad.tinvest.TInvestClient;
 import org.example.investdashborad.web.AccountController;
 import org.example.investdashborad.web.ApiExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.client.RestClient;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -22,13 +25,27 @@ class PortfolioTests {
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
     private final TInvestClient client = new TInvestClient(builder, "test-token");
 
-    private org.springframework.test.web.servlet.ResultActions portfolio(String json) throws Exception {
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new AccountController(new AccountService(client)))
+            .setControllerAdvice(new ApiExceptionHandler()).build();
+
+    private void accounts(String json) {
+        server.expect(requestTo("https://invest-public-api.tbank.ru/rest/tinkoff.public.invest.api.contract.v1.UsersService/GetAccounts"))
+                .andRespond(withSuccess(json, MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    void doesNotRequestUnavailablePortfolio() throws Exception {
+        accounts("{\"accounts\":[]}");
+        mvc.perform(get("/api/accounts/001/portfolio")).andExpect(status().isNotFound());
+        server.verify();
+    }
+
+    private ResultActions portfolio(String json) throws Exception {
+        accounts("{\"accounts\":[{\"id\":\"001\"}]}");
         server.expect(requestTo("https://invest-public-api.tbank.ru/rest/tinkoff.public.invest.api.contract.v1.OperationsService/GetPortfolio"))
                 .andExpect(content().json("{\"accountId\":\"001\",\"currency\":\"RUB\"}"))
                 .andRespond(withSuccess(json, MediaType.APPLICATION_JSON));
-        return MockMvcBuilders.standaloneSetup(new AccountController(client))
-                .setControllerAdvice(new ApiExceptionHandler()).build()
-                .perform(get("/api/accounts/001/portfolio"));
+        return mvc.perform(get("/api/accounts/001/portfolio"));
     }
 
     @Test

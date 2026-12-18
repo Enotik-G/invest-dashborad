@@ -25,7 +25,7 @@ class HistoryTests {
     private final BrokerGateway broker = mock(BrokerGateway.class);
     private final SnapshotRepository snapshots = mock(SnapshotRepository.class);
     private final Instant now = Instant.parse("2026-01-03T08:30:00Z");
-    private final HistoryService service = new HistoryService(broker, snapshots, Clock.fixed(now, ZoneOffset.UTC));
+    private final HistoryService service = new HistoryService(new AccountService(broker), snapshots, Clock.fixed(now, ZoneOffset.UTC));
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new HistoryController(service)).build();
     private final Account first = new Account("01", "First", "test");
     private final Account second = new Account("02", "Second", "test");
